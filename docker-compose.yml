@@ -1,0 +1,23 @@
+# WorkLoom IM 底座 · 本地开发基础设施
+# 阶段一仅引入 PostgreSQL 17 + pgvector（D3）；Presidio / LiteLLM 等一律停车场（总纲 §7）
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg17-bookworm@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+    container_name: workloom-pmtest-orca-pg
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: workloom
+      POSTGRES_DB: workloom_pmtest_orca
+    ports:
+      - "127.0.0.1:6140:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d workloom_pmtest_orca"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  pgdata:
